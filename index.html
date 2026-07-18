@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador: ¿Primo o Compuesto?</title>
+<style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; color: #333; text-align: center; padding: 20px; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    h1 { color: #2c3e50; }
+    #question { font-size: 2.5em; margin: 20px 0; color: #34495e; }
+    .btn-group { margin-top: 20px; }
+    button { font-size: 1.2em; padding: 15px 25px; margin: 10px; border: none; border-radius: 8px; cursor: pointer; color: white; transition: 0.3s; }
+    .btn-compuesto { background-color: #27ae60; }
+    .btn-primo { background-color: #e74c3c; }
+    button:hover { opacity: 0.8; }
+    #feedback { margin-top: 20px; font-weight: bold; font-size: 1.2em; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simulador: ¿Primo o Compuesto?</h1>
+        <p>Selecciona la categoría correcta para el resultado:</p>
+        <div id="question">Cargando...</div>
+        <div class="btn-group">
+            <button class="btn-compuesto" onclick="checkAnswer('compuesto')">Es Compuesto</button>
+            <button class="btn-primo" onclick="checkAnswer('primo')">Es Primo</button>
+        </div>
+        <p id="feedback"></p>
+    </div>
+
+<script>
+    let currentResult = 0;
+    let typeIndex = 0;
+    
+    function isPrime(num) {
+        if (num <= 1) return false;
+        for (let i = 2; i <= Math.sqrt(num); i++) {
+            if (num % i === 0) return false;
+        }
+        return true;
+    }
+
+    function generateQuestion() {
+        const types = ['multiplication', 'square', 'cube'];
+        const type = types[typeIndex % 3];
+        typeIndex++;
+        
+        // Números más fáciles (1 a 5)
+        const num = Math.floor(Math.random() * 5) + 1;
+        
+        let q = "";
+        if (type === 'multiplication') {
+            const num2 = Math.floor(Math.random() * 5) + 1;
+            currentResult = num * num2;
+            q = `${num} × ${num2}`;
+        } else if (type === 'square') {
+            currentResult = num * num;
+            q = `${num}²`;
+        } else {
+            currentResult = num * num * num;
+            q = `${num}³`;
+        }
+        document.getElementById('question').innerText = q;
+        document.getElementById('feedback').innerText = '';
+    }
+    
+    function checkAnswer(choice) {
+        const isActuallyPrime = isPrime(currentResult);
+        // Un número > 1 que no es primo es compuesto (1 no es ni primo ni compuesto)
+        const isActuallyComposite = (currentResult > 1 && !isActuallyPrime);
+        
+        let correct = false;
+        if (choice === 'primo' && isActuallyPrime) correct = true;
+        if (choice === 'compuesto' && isActuallyComposite) correct = true;
+        
+        const feedback = document.getElementById('feedback');
+        if (correct) {
+            feedback.innerText = `¡Correcto! ${currentResult} es ${choice}. 🎉`;
+            feedback.style.color = "green";
+        } else {
+            feedback.innerText = `Incorrecto. ${currentResult} es ${isActuallyPrime ? 'primo' : (currentResult === 1 ? 'ni primo ni compuesto' : 'compuesto')}.`;
+            feedback.style.color = "red";
+        }
+        setTimeout(generateQuestion, 2500);
+    }
+    generateQuestion();
+</script>
+</body>
+</html>
